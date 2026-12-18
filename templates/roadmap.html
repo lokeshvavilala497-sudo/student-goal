@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} roadmap | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <a href="{{ url_for('career.careers') }}" class="small">&larr; Back to careers</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-2">
+    <div><h1 class="h2 mb-1">{{ r.name }}</h1><p class="text-muted mb-0">{{ r.category }}. {{ r.summary }}</p></div>
+    {% if fit %}<span class="badge badge-tier tier-{{ 'a' if fit.score >= 70 else 'b' if fit.score >= 55 else 'c' }} fs-6">{{ fit.tier }} &middot; {{ fit.score }}%</span>{% endif %}
+  </div>
+  {% if fit %}<div class="panel mt-3"><p class="fw-semibold mb-1">Why this was suggested</p><ul class="mb-0 small">{% for x in fit.reasons %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="panel">
+        <div class="d-flex justify-content-between"><h2 class="h5 mb-2">Your exploration steps</h2><span class="small text-muted" id="progress-text">{{ done|length }} of {{ total }} done</span></div>
+        <div class="progress progress-disha mb-3"><div class="progress-bar" id="progress-bar" style="width: {{ (done|length / total * 100)|round|int }}%"></div></div>
+        {% set ns = namespace(phase='') %}
+        {% for s in r.steps %}
+          {% if s.phase != ns.phase %}{% set ns.phase = s.phase %}<p class="fw-semibold small mt-3 mb-1">{{ s.phase }}</p>{% endif %}
+          <div class="form-check step-check-row"><input class="form-check-input step-check" type="checkbox" id="{{ s.id }}" data-key="{{ r.key }}" data-step="{{ s.id }}" {{ 'checked' if s.id in done }}>
+            <label class="form-check-label" for="{{ s.id }}">{{ s.text }}</label></div>
+        {% endfor %}
+      </div>
+      <div class="panel mt-4"><h2 class="h5">Beginner projects</h2><ul class="mb-0">{% for p in r.projects %}<li>{{ p }}</li>{% endfor %}</ul></div>
+      <div class="panel mt-4"><h2 class="h5">Learning resources</h2><ul class="mb-0">{% for x in r.resources %}<li>{{ x }}</li>{% endfor %}</ul><p class="small text-muted mt-2 mb-0">Search for these by name. Free options are listed first where available.</p></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel"><h2 class="h5">Courses available after 10th</h2><ul>{% for x in r.courses %}<li>{{ x }}</li>{% endfor %}</ul>
+        <h2 class="h5">Qualifications later on</h2><ul class="mb-0">{% for x in r.qualifications %}<li>{{ x }}</li>{% endfor %}</ul></div>
+      <div class="panel mt-4"><h2 class="h5">Skills needed</h2><ul class="mb-3">{% for x in r.skills_needed %}<li>{{ x }}</li>{% endfor %}</ul>
+        {% if r.focus_skills %}<p class="small fw-semibold mb-1">Where you stand today</p>
+        {% for f in r.focus_skills %}<div class="d-flex justify-content-between small"><span>{{ f.label }}</span><span>{{ f.level + ' (' ~ f.score ~ '%)' if f.level else 'Not tried yet' }}</span></div>{% endfor %}{% endif %}</div>
+      <div class="panel mt-4"><h2 class="h5">Possible future jobs</h2><ul class="mb-0">{% for x in r.jobs %}<li>{{ x }}</li>{% endfor %}</ul></div>
+      <div class="alert alert-warning mt-4 small"><strong>Eligibility can vary.</strong> {{ r.eligibility }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

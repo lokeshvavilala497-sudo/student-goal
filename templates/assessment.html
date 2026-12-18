@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Interest test | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if result %}
+  <h1 class="h2">Your interest profile</h1>
+  <p class="text-muted">This shows what you enjoy most right now. Interests can change, and you can retake the test any time.</p>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="panel"><canvas data-chart="radar" data-labels='{{ chart.labels|tojson }}' data-values='{{ chart['values']|tojson }}' data-label="Interest (%)" height="260" aria-label="Radar chart of your interests"></canvas></div></div>
+    <div class="col-lg-6"><div class="panel">
+      {% for r in result %}
+      <div class="mb-3"><div class="d-flex justify-content-between"><span><i class="bi {{ r.icon }} me-2"></i><strong>{{ r.label }}</strong> <span class="badge badge-soft">{{ r.level }}</span></span><span>{{ r.score }}%</span></div>
+        <div class="progress progress-disha"><div class="progress-bar" style="width: {{ r.score }}%"></div></div>
+        {% if loop.index <= 3 %}<div class="small text-muted mt-1">{{ r.blurb }}</div>{% endif %}</div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-disha" href="{{ url_for('challenges.index') }}">Next: skill challenges</a>
+    <a class="btn btn-outline-disha" href="{{ url_for('dashboard.dashboard') }}">Go to dashboard</a>
+    <a class="btn btn-link" href="{{ url_for('assessment.index', retake=1) }}">Retake the test</a>
+  </div>
+{% else %}
+  <h1 class="h2">Interest test</h1>
+  <p class="text-muted">For each line, choose how much it sounds like you. There are no right or wrong answers.</p>
+  <form method="post" action="{{ url_for('assessment.submit') }}" data-stepper data-total="{{ total }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="stepper-progress"><div class="d-flex justify-content-between small text-muted mb-1"><span class="step-label">Page 1 of {{ pages|length }}</span><span class="answered-label">0 of {{ total }} answered</span></div>
+      <div class="progress progress-disha"><div class="progress-bar" id="stepbar" style="width:0%"></div></div></div>
+    {% for page in pages %}
+    {% set offset = loop.index0 * per_page %}
+    <section class="step panel mt-3" hidden>
+      <p class="small text-muted">1 = Not at all &nbsp;&middot;&nbsp; 5 = Very much</p>
+      {% for q in page %}
+      <fieldset class="question" data-qgroup data-required="true">
+        <legend class="q-text">{{ offset + loop.index }}. {{ q.question_text }}</legend>
+        <div class="likert">
+          {% for v, lab in likert %}<input type="radio" class="btn-check" name="q_{{ q.id }}" id="q{{ q.id }}_{{ v }}" value="{{ v }}">
+          <label class="btn btn-likert" for="q{{ q.id }}_{{ v }}" title="{{ lab }}" aria-label="{{ v }}: {{ lab }}">{{ v }}</label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div class="step-error text-danger small mt-2" role="alert" hidden>Please answer every question on this page.</div>
+    </section>
+    {% endfor %}
+    <div class="d-flex justify-content-between mt-3">
+      <button type="button" class="btn btn-outline-disha btn-prev">Back</button>
+      <button type="button" class="btn btn-disha btn-next">Next page</button>
+      <button type="submit" class="btn btn-disha btn-submit" hidden>See my profile</button>
+    </div>
+  </form>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}

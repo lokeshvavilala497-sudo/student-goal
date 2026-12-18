@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1 class="h2 mb-1">Hello, {{ g.user.full_name.split()[0] }}</h1><p class="text-muted mb-0">Here is where you are on your journey.</p></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    {% for j in journey %}<div class="col-md-4"><div class="panel journey {{ 'is-done' if j.done }}">
+      <i class="bi {{ 'bi-check-circle-fill' if j.done else 'bi-circle' }} fs-4"></i>
+      <div><strong>{{ j.label }}</strong><div class="small text-muted">{{ 'Completed' if j.done else 'Not started' }}</div></div>
+      <a class="btn btn-sm {{ 'btn-outline-disha' if j.done else 'btn-disha' }} ms-auto" href="{{ j.url }}">{{ 'View' if j.done else j.cta }}</a></div></div>{% endfor %}
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-4">
+      <div class="panel"><h2 class="h5">Your profile</h2>
+        <dl class="profile-list mb-0">
+          <dt>Name</dt><dd>{{ g.user.full_name }}</dd>
+          <dt>Age</dt><dd>{{ g.user.age }}</dd>
+          <dt>Class completed</dt><dd>{{ g.user.class_completed }}</dd>
+          <dt>Location</dt><dd>{{ g.user.location }}</dd>
+          <dt>Favourite subjects</dt><dd>{{ subjects|join(', ') }}</dd>
+        </dl></div>
+      <div class="panel mt-4"><h2 class="h5">Strengths</h2>
+        {% if strengths %}<ul class="list-unstyled mb-0">{% for s in strengths %}<li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i><strong>{{ s.title }}</strong><div class="small text-muted ms-4">{{ s.detail }}</div></li>{% endfor %}</ul>
+        {% else %}<p class="small text-muted mb-0">Complete the activities to see your strengths.</p>{% endif %}</div>
+      <div class="panel mt-4"><h2 class="h5">Areas to develop</h2>
+        {% if growth %}<ul class="list-unstyled mb-0">{% for s in growth %}<li class="mb-2"><i class="bi bi-arrow-up-right-circle text-primary me-2"></i><strong>{{ s.title }}</strong><div class="small text-muted ms-4">{{ s.detail }}</div></li>{% endfor %}</ul>
+        {% else %}<p class="small text-muted mb-0">{{ 'Nice work. No big gaps showed up in this round.' if snap.skills else 'Try the skill challenges to find areas to grow.' }}</p>{% endif %}</div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="row g-4">
+        <div class="col-md-6"><div class="panel h-100"><h2 class="h5">Interest profile</h2>
+          {% if charts.interests %}<canvas data-chart="radar" data-labels='{{ charts.interests.labels|tojson }}' data-values='{{ charts.interests['values']|tojson }}' data-label="Interest (%)" height="240" aria-label="Interest radar chart"></canvas>
+          {% else %}<p class="small text-muted">Take the interest test to see this chart.</p><a class="btn btn-sm btn-disha" href="{{ url_for('assessment.index') }}">Take the test</a>{% endif %}</div></div>
+        <div class="col-md-6"><div class="panel h-100"><h2 class="h5">Practical challenge scores</h2>
+          {% if charts.skills %}<canvas data-chart="bar" data-labels='{{ charts.skills.labels|tojson }}' data-values='{{ charts.skills['values']|tojson }}' data-label="Score (%)" height="240" aria-label="Challenge score chart"></canvas>
+          {% else %}<p class="small text-muted">Try the challenges to see this chart.</p><a class="btn btn-sm btn-disha" href="{{ url_for('challenges.index') }}">Try them</a>{% endif %}</div></div>
+        <div class="col-12"><div class="panel"><h2 class="h5">Where your results point</h2>
+          {% if charts.areas %}<p class="small text-muted">Average fit of the top options in each area. Use this to compare areas, not to pick just one.</p>
+          <canvas data-chart="hbar" data-labels='{{ charts.areas.labels|tojson }}' data-values='{{ charts.areas['values']|tojson }}' data-label="Fit (%)" height="120" aria-label="Career area fit chart"></canvas>
+          {% else %}<p class="small text-muted mb-0">Finish an activity to see which career areas fit you.</p>{% endif %}</div></div>
+      </div>
+
+      <div class="panel mt-4"><div class="d-flex justify-content-between align-items-center"><h2 class="h5 mb-0">Recommended for you</h2><a href="{{ url_for('career.careers') }}" class="small">See all</a></div>
+        {% if recs %}<div class="list-group list-group-flush mt-2">{% for r in recs %}
+          <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 px-0" href="{{ url_for('career.roadmap', key=r.key) }}">
+            <i class="bi {{ r.icon }} fs-4 text-navy"></i><span class="flex-grow-1"><strong>{{ r.name }}</strong><br><small class="text-muted">{{ r.category }}</small></span>
+            <span class="badge badge-tier tier-{{ 'a' if r.score >= 70 else 'b' if r.score >= 55 else 'c' }}">{{ r.tier }}</span></a>{% endfor %}</div>
+        {% else %}<p class="small text-muted mt-2 mb-0">Suggestions appear after your first activity.</p>{% endif %}</div>
+
+      <div class="row g-4 mt-0">
+        <div class="col-md-6"><div class="panel h-100"><h2 class="h5">Career exploration progress</h2>
+          {% if progress %}{% for p in progress %}<div class="mb-3"><div class="d-flex justify-content-between small"><a href="{{ url_for('career.roadmap', key=p.key) }}">{{ p.name }}</a><span>{{ p.done }}/{{ p.total }}</span></div>
+            <div class="progress progress-disha"><div class="progress-bar" style="width: {{ p.percent }}%"></div></div></div>{% endfor %}
+          {% else %}<p class="small text-muted mb-0">Open a career roadmap and tick off steps to track progress.</p>{% endif %}</div></div>
+        <div class="col-md-6"><div class="panel h-100"><h2 class="h5">Your learning roadmap</h2>
+          {% if plan %}<ol class="ps-3 mb-0">{% for p in plan %}<li class="mb-2"><strong>{{ p.title }}</strong><div class="small text-muted">{{ p.detail }}</div><div class="small">Helps with: {{ p.helps }}</div></li>{% endfor %}</ol>
+          {% else %}<p class="small text-muted mb-0">{{ 'You are doing well across the skills we checked. Pick a career roadmap to go deeper.' if snap.skills else 'Complete the skill challenges to get a personal learning plan.' }}</p>{% endif %}</div></div>
+      </div>
+
+      <div class="panel mt-4" id="share"><h2 class="h5">Share with a parent or teacher</h2>
+        <p class="small text-muted">Your results are private. If you want, create a code. Anyone with the code can see a summary (first name, interests, skills, suggestions and progress) but not your email, age or location. Codes expire after 7 days.</p>
+        {% if share_active %}
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><code class="share-code" id="share-code">{{ g.user.share_code }}</code>
+            <button type="button" class="btn btn-sm btn-outline-disha copy-btn" data-copy="#share-code">Copy code</button>
+            <span class="small text-muted">Expires {{ g.user.share_expires_at[:10] }}. Share at <strong>{{ url_for('guardian.index', _external=True) }}</strong></span></div>
+          <form method="post" action="{{ url_for('dashboard.share') }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="disable"><button class="btn btn-sm btn-outline-danger">Turn sharing off</button></form>
+        {% else %}
+          <form method="post" action="{{ url_for('dashboard.share') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="enable"><button class="btn btn-disha btn-sm">Create a share code</button></form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

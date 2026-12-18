@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Skill challenges | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if details %}
+  <h1 class="h2">Your challenge results</h1>
+  <p class="text-muted">These results show what you did in a short activity today. They do not measure your intelligence or your future potential. Skills grow with practice.</p>
+  <div class="row g-4">
+    <div class="col-lg-5"><div class="panel"><canvas data-chart="bar" data-labels='{{ chart.labels|tojson }}' data-values='{{ chart['values']|tojson }}' data-label="Score (%)" height="280" aria-label="Bar chart of challenge scores"></canvas></div></div>
+    <div class="col-lg-7"><div class="panel">
+      {% for k, s in skills.items() %}
+      <div class="mb-3"><div class="d-flex justify-content-between"><span><i class="bi {{ s.icon }} me-2"></i><strong>{{ s.label }}</strong> <span class="badge badge-soft">{{ s.level }}</span></span><span>{{ s.score }}%</span></div>
+        <div class="progress progress-disha"><div class="progress-bar" style="width: {{ s.score }}%"></div></div>
+        {% if s.demonstrated %}<div class="small text-muted mt-1">Shown: {{ s.demonstrated|join(', ') }}</div>{% endif %}</div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <h2 class="h4 mt-5">Answer review</h2>
+  {% for d in details %}
+  <div class="panel mt-3">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div><span class="badge badge-soft">{{ d.skill }}</span><h3 class="h6 mt-2 mb-0">{{ loop.index }}. {{ d.title }}</h3></div>
+      <span class="badge {{ 'bg-success' if d.is_correct else 'bg-secondary' }}">{{ d.score }}%</span>
+    </div>
+    {% if d.context %}<pre class="context">{{ d.context }}</pre>{% endif %}
+    <p class="mb-2">{{ d.prompt }}</p>
+    {% if d.type == 'ideas' %}
+      <p class="mb-1"><strong>Your ideas:</strong> {{ d.your|join(', ') if d.your else '(none written)' }}</p>
+      <p class="mb-1 small text-muted">There is no single correct answer for this activity.</p>
+    {% else %}
+      <p class="mb-1"><strong>Your answer:</strong> {{ d.your }}</p>
+      <p class="mb-1"><strong>Correct answer:</strong> {{ d.correct }}</p>
+    {% endif %}
+    <p class="mb-0 small"><i class="bi bi-lightbulb me-1"></i>{{ d.feedback }}{% if d.demonstrates %} <span class="text-success">Skill shown: {{ d.demonstrates }}.</span>{% endif %}</p>
+  </div>
+  {% endfor %}
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-disha" href="{{ url_for('career.careers') }}">See career suggestions</a>
+    <a class="btn btn-outline-disha" href="{{ url_for('dashboard.dashboard') }}">Go to dashboard</a>
+    <a class="btn btn-link" href="{{ url_for('challenges.index', retake=1) }}">Retake the challenges</a>
+  </div>
+{% else %}
+  <h1 class="h2">Skill challenges</h1>
+  <p class="text-muted">{{ items|length }} short challenges. Take your time. You can use paper for working things out.</p>
+  <form method="post" action="{{ url_for('challenges.submit') }}" data-stepper data-total="{{ items|length }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="stepper-progress"><div class="d-flex justify-content-between small text-muted mb-1"><span class="step-label">Challenge 1 of {{ items|length }}</span><span class="answered-label"></span></div>
+      <div class="progress progress-disha"><div class="progress-bar" id="stepbar" style="width:0%"></div></div></div>
+    {% for it in items %}{% set ch = it.ch %}
+    <section class="step panel mt-3" hidden>
+      <span class="badge badge-soft">{{ it.skill }}</span>
+      <h2 class="h5 mt-2">{{ ch.title }}</h2>
+      {% if ch.context %}<pre class="context">{{ ch.context }}</pre>{% endif %}
+      <fieldset data-qgroup data-required="{{ 'true' if ch.challenge_type == 'mcq' else 'false' }}">
+        <legend class="q-text">{{ ch.prompt }}</legend>
+        {% if ch.challenge_type == 'mcq' %}
+          {% for opt in it.options %}<div class="form-check option-row"><input class="form-check-input" type="radio" name="c_{{ ch.id }}" id="c{{ ch.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}">
+            <label class="form-check-label" for="c{{ ch.id }}_{{ loop.index0 }}">{{ opt }}</label></div>{% endfor %}
+        {% else %}
+          <textarea class="form-control" name="c_{{ ch.id }}" rows="6" maxlength="1000" placeholder="One idea per line"></textarea>
+        {% endif %}
+      </fieldset>
+      <div class="step-error text-danger small mt-2" role="alert" hidden>Choose an answer to continue.</div>
+    </section>
+    {% endfor %}
+    <div class="d-flex justify-content-between mt-3">
+      <button type="button" class="btn btn-outline-disha btn-prev">Back</button>
+      <button type="button" class="btn btn-disha btn-next">Next</button>
+      <button type="submit" class="btn btn-disha btn-submit" hidden>Finish and see results</button>
+    </div>
+  </form>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}

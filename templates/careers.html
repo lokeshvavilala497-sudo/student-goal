@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Careers | DISHA AI{% endblock %}
+{% macro rec_card(r) %}
+<div class="col-md-6 col-xl-4"><div class="panel h-100 d-flex flex-column">
+  <div class="d-flex justify-content-between align-items-start"><i class="bi {{ r.icon }} fs-3 text-navy"></i><span class="badge badge-tier tier-{{ 'a' if r.score >= 70 else 'b' if r.score >= 55 else 'c' }}">{{ r.tier }}</span></div>
+  <h3 class="h5 mt-2 mb-0">{{ r.name }}</h3><div class="small text-muted mb-2">{{ r.category }} &middot; fit {{ r.score }}%</div>
+  <p class="small">{{ r.summary }}</p>
+  <p class="small fw-semibold mb-1">Why we suggest it</p>
+  <ul class="small ps-3">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% if r.growth %}<p class="small mb-2"><i class="bi bi-arrow-up-right-circle me-1"></i>{{ r.growth|join(' ') }}</p>{% endif %}
+  <a class="btn btn-sm btn-disha mt-auto align-self-start" href="{{ url_for('career.roadmap', key=r.key) }}">View roadmap</a>
+</div></div>
+{% endmacro %}
+{% block content %}
+<div class="container page">
+  <h1 class="h2">Career and study ideas for you</h1>
+  <p class="text-muted">These are options to explore, not a final answer. Many people enjoy more than one path.</p>
+  {% if not has_interests and not has_skills %}
+    <div class="panel text-center"><p class="mb-3">Finish the interest test or the skill challenges to get suggestions made for you.</p>
+      <a class="btn btn-disha" href="{{ url_for('assessment.index') }}">Take the interest test</a>
+      <a class="btn btn-outline-disha" href="{{ url_for('challenges.index') }}">Try the challenges</a></div>
+  {% else %}
+    {% if not has_skills %}<div class="alert alert-info">Suggestions use your interests only. <a href="{{ url_for('challenges.index') }}">Try the skill challenges</a> to make them sharper.</div>{% endif %}
+    {% if not has_interests %}<div class="alert alert-info">Suggestions use your challenge results only. <a href="{{ url_for('assessment.index') }}">Take the interest test</a> to make them sharper.</div>{% endif %}
+    <h2 class="h4 mt-4">Careers to explore</h2>
+    <div class="row g-3">{% for r in careers %}{{ rec_card(r) }}{% endfor %}</div>
+    <h2 class="h4 mt-5">Study pathways after 10th</h2>
+    <div class="row g-3">{% for r in pathways %}{{ rec_card(r) }}{% endfor %}</div>
+    <div class="panel mt-4 small"><strong>How we match.</strong> We compare your interest scores (50%), your challenge results (35%) and your favourite subjects (15%) with what each path needs. If a part is missing, the rest is used. It is a simple rule-based method that we can improve later. It is not a prediction of success.</div>
+  {% endif %}
+
+  <h2 class="h4 mt-5">Browse all careers and pathways</h2>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm {{ 'btn-disha' if not active else 'btn-outline-disha' }}" href="{{ url_for('career.careers') }}#browse">All</a>
+    {% for c in categories %}<a class="btn btn-sm {{ 'btn-disha' if active == c else 'btn-outline-disha' }}" href="{{ url_for('career.careers', category=c) }}#browse">{{ c }}</a>{% endfor %}
+  </div>
+  <div class="row g-3" id="browse">
+    {% for c in catalogue %}<div class="col-md-6 col-lg-4"><a class="catalogue-item" href="{{ url_for('career.roadmap', key=c.key) }}"><i class="bi {{ c.icon }} fs-4"></i><span><strong>{{ c.name }}</strong><br><small class="text-muted">{{ c.summary }}</small></span></a></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

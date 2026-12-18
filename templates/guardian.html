@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Parents and teachers | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if not view %}
+  <div class="auth-card wide mx-auto" style="max-width:640px">
+    <h1 class="h3">Parents and teachers</h1>
+    <p class="text-muted">Ask the student for their share code. They can create it on their dashboard and switch it off at any time. You will see a summary of interests, skills, suggested learning and progress. Personal details and raw answers are never shown.</p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input class="form-control" style="max-width:240px" name="code" placeholder="Enter 8-character code" maxlength="12" required autocomplete="off" aria-label="Share code">
+      <button class="btn btn-disha" type="submit">View summary</button>
+    </form>
+    <h2 class="h6 mt-4">How you can help</h2>
+    <ul class="small text-muted mb-0"><li>Talk about the suggestions as ideas to explore, not decisions.</li><li>Encourage the student to try the beginner projects in each roadmap.</li><li>Visit official admission websites together to confirm eligibility.</li></ul>
+  </div>
+{% else %}
+  <div class="alert alert-info small">Shared by the student. This view works until {{ view.expires }} or until the student turns sharing off. Please keep it private.</div>
+  <h1 class="h2">{{ view.first_name }}'s exploration summary</h1>
+  <p class="text-muted">These are results from short activities. They show interests and demonstrated skills today. They are not a measure of intelligence or a prediction.</p>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="panel h-100"><h2 class="h5">Interests</h2>
+      {% for i in view.interests %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ i.label }} <span class="badge badge-soft">{{ i.level }}</span></span><span>{{ i.score }}%</span></div><div class="progress progress-disha"><div class="progress-bar" style="width: {{ i.score }}%"></div></div></div>
+      {% else %}<p class="small text-muted mb-0">Interest test not taken yet.</p>{% endfor %}</div></div>
+    <div class="col-lg-6"><div class="panel h-100"><h2 class="h5">Demonstrated skills</h2>
+      {% for s in view.skills %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ s.label }} <span class="badge badge-soft">{{ s.level }}</span></span><span>{{ s.score }}%</span></div><div class="progress progress-disha"><div class="progress-bar" style="width: {{ s.score }}%"></div></div>
+        {% if s.demonstrated %}<div class="small text-muted">{{ s.demonstrated|join(', ') }}</div>{% endif %}</div>
+      {% else %}<p class="small text-muted mb-0">Skill challenges not tried yet.</p>{% endfor %}</div></div>
+    <div class="col-lg-6"><div class="panel h-100"><h2 class="h5">Areas to explore</h2>
+      {% for r in view.recs %}<p class="mb-2"><strong>{{ r.name }}</strong> <span class="small text-muted">({{ r.category }})</span><br><span class="small">{{ r.reasons[0] if r.reasons }}</span></p>
+      {% else %}<p class="small text-muted mb-0">No suggestions yet.</p>{% endfor %}</div></div>
+    <div class="col-lg-6"><div class="panel h-100"><h2 class="h5">Suggested learning opportunities</h2>
+      {% for p in view.plan %}<p class="mb-2"><strong>{{ p.title }}</strong><br><span class="small text-muted">{{ p.detail }}</span></p>
+      {% else %}<p class="small text-muted mb-0">Nothing urgent. Encourage exploring a career roadmap.</p>{% endfor %}
+      <h2 class="h6 mt-3">Career exploration progress</h2>
+      {% for p in view.progress %}<div class="d-flex justify-content-between small"><span>{{ p.name }}</span><span>{{ p.done }}/{{ p.total }} steps</span></div>{% else %}<p class="small text-muted mb-0">No roadmap started yet.</p>{% endfor %}</div></div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

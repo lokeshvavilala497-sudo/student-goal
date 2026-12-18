@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | DISHA AI{% endblock %}
+{% block content %}
+<div class="container py-5 text-center" style="max-width:560px">
+  <p class="display-3 fw-bold text-navy mb-0">{{ code }}</p>
+  <h1 class="h3">{{ title }}</h1>
+  <p class="text-muted">{{ text }}</p>
+  <a class="btn btn-disha" href="{{ url_for('index') }}">Go to home page</a>
+</div>
+{% endblock %}
